@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
+[![CI](https://github.com/luizfernando1096lf-art/robotrade-mexc/actions/workflows/ci.yml/badge.svg)](https://github.com/luizfernando1096lf-art/robotrade-mexc/actions/workflows/ci.yml)
 ![Modo](https://img.shields.io/badge/mercado-spot%20MEXC-00b897)
 
 Robô de trading **spot** para a [MEXC](https://www.mexc.com) com interface web de gerenciamento.
@@ -55,6 +55,9 @@ estado salvo for "rodando" — se você tiver clicado em *Parar*, ele continua p
 > O processo em segundo plano sobrevive ao fechamento do terminal, mas **não** a um desligamento do
 > Windows: por isso o atalho de inicialização é recomendado. Enquanto o servidor estiver fora do ar,
 > posições abertas não têm stop gerenciado.
+
+Para implantação em servidor Linux, publicação de releases, backup e rollback, consulte
+[docs/PUBLICACAO.md](docs/PUBLICACAO.md).
 
 
 ## 3. Execução
@@ -330,13 +333,14 @@ robotrade/
 ├─ web/               index.html, styles.css, app.js, charts.js
 ├─ tests/             Testes de unidade e regressão (unittest)
 ├─ scripts/           start-server.ps1 (inicialização em segundo plano)
+├─ docs/              Guia de publicação e implantação
 ├─ .github/workflows/ CI (lint + formatação + testes)
 ├─ run.py             Launcher (porta/abertura do navegador)
 ├─ start.bat          Instalação + execução no Windows
 ├─ pyproject.toml     Configuração do Ruff
 ├─ requirements.txt   Dependências de execução
 ├─ requirements-dev.txt  Dependências de desenvolvimento (Ruff)
-├─ README.md / CONTRIBUTING.md / CHANGELOG.md / LICENSE
+├─ README.md / CONTRIBUTING.md / CHANGELOG.md / SECURITY.md / LICENSE
 └─ data/              Banco SQLite local (criado na primeira execução)
 ```
 
@@ -385,7 +389,14 @@ ou pull request para `main`. O histórico de mudanças está em
 [CHANGELOG.md](CHANGELOG.md) e as orientações para contribuir em
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## 16. Licença
+## 16. Publicação e implantação
+
+O guia completo está em [docs/PUBLICACAO.md](docs/PUBLICACAO.md): checklist de
+publicação, criação do repositório e releases no GitHub, implantação no Windows
+e em Linux com systemd, backup, atualização, rollback e segurança operacional.
+Vulnerabilidades devem ser relatadas conforme [SECURITY.md](SECURITY.md).
+
+## 17. Licença
 
 Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
 

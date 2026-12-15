@@ -39,6 +39,9 @@ versionamento semântico.
 - Lint e formatação com Ruff (`pyproject.toml`), dependências de desenvolvimento
   (`requirements-dev.txt`) e CI no GitHub Actions.
 - `LICENSE`, `CONTRIBUTING.md`, `CHANGELOG.md` e `.gitattributes`.
+- Guia de publicação e implantação em `docs/PUBLICACAO.md` (GitHub, releases,
+  Windows, Linux/systemd, backup, atualização, rollback e segurança).
+- `SECURITY.md` com política de relato de vulnerabilidades.
 
 ## [1.1.2] - 2026-12-04
 
