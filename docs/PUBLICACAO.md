@@ -36,16 +36,17 @@ enviar o primeiro commit (requer [GitHub CLI](https://cli.github.com/) autentica
 
 ```powershell
 gh auth status
-gh repo create robotrade-mexc --public --source=. --remote=origin --push `
+gh repo create robotrade-mexc --public `
   --description "Robô de trading spot para MEXC com painel web, backtest e modo simulador"
-```
-
-Se preferir criar pelo site do GitHub, crie o repositório vazio e rode:
-
-```powershell
 git remote add origin https://github.com/<usuario>/robotrade-mexc.git
 git push -u origin main
 ```
+
+Se o repositório já existir, pule o `gh repo create` e confira o remote com
+`git remote -v` antes do push.
+
+Se preferir criar pelo site do GitHub, crie o repositório vazio e rode os dois
+últimos comandos (com a URL do seu usuário).
 
 Conferências:
 
