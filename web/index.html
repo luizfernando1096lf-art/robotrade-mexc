@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoboTrade · MEXC</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBOX='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M14 44 L26 30 L36 38 L50 18' stroke='%2316c784' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M4 24 L12 15 L18 20 L28 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>RoboTrade</strong>
+        <span>MEXC · spot</span>
+      </div>
+    </div>
+
+    <div class="mode-switch" id="modeSwitch" role="group" aria-label="Modo de operação">
+      <button data-mode="paper" class="active">Simulador</button>
+      <button data-mode="real">Real</button>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-page="robot">
+        <svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M8 14h.01M16 14h.01M9 17h6"/></svg>
+        <span>Robô</span>
+      </button>
+      <button class="nav-item" data-page="backtest">
+        <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+        <span>Backtest</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>
+        <span>Configurações</span>
+      </button>
+      <button class="nav-item" data-page="logs">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>
+        <span>Logs</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="conn"><span class="conn-dot" id="connDot"></span><span id="connText">Conectando…</span></div>
+      <div class="version">v1.1.3 · spot MEXC</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="page-head">
+        <h1 id="pageTitle">Dashboard</h1>
+        <span class="mode-badge" id="modeBadge">SIMULADOR</span>
+      </div>
+      <div class="top-actions">
+        <div class="engine-state" id="engineState">
+          <span class="pulse"></span><span id="engineStateText">Robô parado</span>
+        </div>
+        <button class="btn ghost" id="refreshBtn" title="Atualizar dados">Atualizar</button>
+        <button class="btn primary" id="toggleEngineBtn">Iniciar robô</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div id="warnings"></div>
+
+      <!-- ============================ DASHBOARD ============================ -->
+      <section class="page active" id="page-dashboard">
+        <div class="kpis" id="kpis"></div>
+
+        <div class="grid equity-row">
+          <div class="card chart-card equity-card">
+            <div class="card-head">
+              <div>
+                <h2>Curva de patrimônio</h2>
+                <p class="muted" id="equitySub">Histórico da conta no modo atual</p>
+              </div>
+              <div class="chart-legend">
+                <span class="legend accent">Equity</span>
+                <span class="legend" id="equityStartLegend">Inicial</span>
+              </div>
+            </div>
+            <div class="chart-wrap tall">
+              <canvas id="equityChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card account-card">
+            <div class="card-head"><h2>Conta</h2><span class="chip" id="accountModeChip">Simulador</span></div>
+            <div class="account-total">
+              <span class="label">Saldo total</span>
+              <strong id="acctEquity">—</strong>
+              <span class="muted">USDT</span>
+            </div>
+            <div class="account-rows">
+              <div><span>Disponível</span><b id="acctCash">—</b></div>
+              <div><span>Em posições</span><b id="acctPositions">—</b></div>
+              <div><span>PnL aberto</span><b id="acctUnrealized">—</b></div>
+              <div><span>Exposição</span><b id="acctExposure">—</b></div>
+            </div>
+            <div class="exposure-bar"><i id="exposureFill"></i></div>
+            <div class="account-note" id="acctNote">Verba virtual · ordens simuladas com preços reais da MEXC</div>
+          </div>
+        </div>
+
+        <div class="grid market-row">
+          <div class="card chart-card">
+            <div class="card-head market-head">
+              <div class="symbol-picker">
+                <select id="chartSymbol" aria-label="Par"></select>
+                <div class="tf-group" id="tfGroup">
+                  <button data-tf="1m">1m</button>
+                  <button data-tf="5m">5m</button>
+                  <button data-tf="15m" class="active">15m</button>
+                  <button data-tf="60m">1h</button>
+                  <button data-tf="4h">4h</button>
+                  <button data-tf="1d">1d</button>
+                </div>
+              </div>
+              <div class="price-head">
+                <strong id="chartPrice">—</strong>
+                <span id="chartChange" class="muted">—</span>
+              </div>
+            </div>
+            <div class="chart-wrap price">
+              <canvas id="priceChart"></canvas>
+              <div class="chart-tip" id="priceTip"></div>
+            </div>
+            <div class="signal-strip" id="signalStrip">
+              <span class="signal-badge hold">—</span>
+              <span class="signal-reason">Carregando análise…</span>
+              <div class="ind-chips" id="indChips"></div>
+            </div>
+          </div>
+
+          <div class="card signals-card">
+            <div class="card-head">
+              <h2>Sinais do mercado</h2>
+              <span class="muted small" id="signalsTs">—</span>
+            </div>
+            <div class="signals-list" id="signalsList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Watchlist</h2><p class="muted">Pares monitorados pelo robô</p></div>
+            <button class="btn ghost sm" id="addSymbolBtn">+ Adicionar par</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="watchTable">
+              <thead><tr><th>Par</th><th>Preço</th><th>24h</th><th>Fluxo 24h</th><th>Sinal</th><th>Posição</th><th class="right">Ação</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><h2>Posições abertas</h2><span class="chip" id="openCountChip">0</span></div>
+            <div class="table-wrap">
+              <table class="table" id="positionsTable">
+                <thead><tr><th>Par</th><th>Entrada</th><th>Preço</th><th>PnL</th><th>Stop</th><th class="right">Ação</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Últimas operações</h2><button class="link-btn" data-goto="logs">ver logs</button></div>
+            <div class="table-wrap">
+              <table class="table" id="tradesTable">
+                <thead><tr><th>Hora</th><th>Par</th><th>Lado</th><th>Valor</th><th>PnL</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== ROBÔ =============================== -->
+      <section class="page" id="page-robot">
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><h2>Motor de trading</h2><span class="chip" id="robotStatusChip">Parado</span></div>
+            <div class="engine-facts">
+              <div><span>Modo</span><b id="robotMode">—</b></div>
+              <div><span>Último ciclo</span><b id="robotLastTick">—</b></div>
+              <div><span>Duração do ciclo</span><b id="robotCycle">—</b></div>
+              <div><span>Próximo ciclo</span><b id="robotNext">—</b></div>
+              <div><span>Ciclos executados</span><b id="robotTicks">0</b></div>
+              <div><span>Estratégia</span><b id="robotStrategy">—</b></div>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Timeframe</span>
+                <select id="setTimeframe">
+                  <option value="1m">1 minuto</option>
+                  <option value="5m">5 minutos</option>
+                  <option value="15m">15 minutos</option>
+                  <option value="30m">30 minutos</option>
+                  <option value="60m">1 hora</option>
+                  <option value="4h">4 horas</option>
+                  <option value="1d">1 dia</option>
+                </select>
+              </label>
+              <label class="field"><span>Intervalo do ciclo (s)</span>
+                <input type="number" id="setInterval" min="5" max="3600" step="5" />
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Máx. posições simultâneas</span>
+                <input type="number" id="setMaxPositions" min="1" max="50" />
+              </label>
+              <label class="field"><span>Capital do robô (USDT)</span>
+                <input type="number" id="setCapital" min="0" max="10000000" step="50" />
+                <small class="hint">0 = usa todo o saldo disponível</small>
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Valor mínimo por compra (USDT)</span>
+                <input type="number" id="setMinQuote" min="1" step="1" />
+              </label>
+              <label class="field"><span>Valor máximo por compra (USDT)</span>
+                <input type="number" id="setMaxQuote" min="0" max="1000000" step="1" />
+                <small class="hint">0 = sem limite fixo</small>
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Volume mínimo 24h (milhões USDT)</span>
+                <input type="number" id="setMinVolume" min="0" max="500" step="0.5" />
+                <small class="hint">0 = sem filtro · recomendado 3M ou mais</small>
+              </label>
+              <label class="field"><span>Variação máx. 24h (%)</span>
+                <input type="number" id="setMaxChange" min="0" max="100" step="1" />
+                <small class="hint">0 = sem filtro · evita pumps/dumps tardios</small>
+              </label>
+            </div>
+            <p class="hint" id="positionCapacityHint"></p>
+            <label class="field"><span>Estratégia</span>
+              <select id="setStrategy"></select>
+            </label>
+            <p class="hint" id="strategyDesc"></p>
+            <div class="field">
+              <div class="field-head">
+                <span>Pares monitorados (separados por vírgula)</span>
+                <span class="head-tools">
+                  <input type="number" id="topPairsCount" min="5" max="60" step="5" value="25"
+                         title="Quantidade de pares a buscar" aria-label="Quantidade de pares" />
+                  <span class="tiny">pares · vol ≥</span>
+                  <input type="number" id="topPairsMinVol" min="0.2" max="100" step="0.5" value="2.5"
+                         title="Volume mínimo em 24h (milhões de USDT)" aria-label="Volume mínimo 24h (milhões)" />
+                  <span class="tiny">M</span>
+                  <button class="link-btn" id="topPairsBtn" type="button">Usar maiores fluxos</button>
+                </span>
+              </div>
+              <textarea id="setUniverse" rows="4" spellcheck="false"></textarea>
+            </div>
+            <div class="form-actions">
+              <button class="btn primary" id="saveRobotBtn">Salvar configurações</button>
+              <button class="btn ghost" id="robotToggleBtn">Iniciar robô</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Gestão de risco</h2>
+              <span class="head-tools">
+                <button class="link-btn" id="balancedProfileBtn" type="button">Equilibrado</button>
+                <button class="link-btn" id="saveQuickProfileBtn" type="button">Mais trades</button>
+              </span>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Risco por trade (%)</span>
+                <input type="number" id="setRiskPct" min="0.05" max="10" step="0.05" />
+              </label>
+              <label class="field"><span>Tamanho máx. da posição (%)</span>
+                <input type="number" id="setMaxPosPct" min="1" max="100" step="1" />
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Stop loss inicial (%)</span>
+                <input type="number" id="setStopPct" min="0.2" max="20" step="0.1" />
+              </label>
+              <label class="field"><span>Alvo de lucro (%)</span>
+                <input type="number" id="setTakeProfit" min="0" max="20" step="0.1" />
+                <small class="hint">0 = calcula pelo risco/retorno</small>
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Trailing stop (%)</span>
+                <input type="number" id="setTrailPct" min="0" max="20" step="0.1" />
+              </label>
+              <label class="field"><span>Ativar trailing após lucro (%)</span>
+                <input type="number" id="setTrailActivate" min="0" max="20" step="0.1" />
+                <small class="hint">0 = ativa desde a entrada</small>
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Tempo máx. em posição (h)</span>
+                <input type="number" id="setMaxHold" min="0" max="720" step="1" />
+              </label>
+              <label class="field"><span>Perda máx. diária (%)</span>
+                <input type="number" id="setDailyLoss" min="0" max="100" step="0.5" />
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Cooldown após stop (min)</span>
+                <input type="number" id="setCooldown" min="0" max="1440" step="5" />
+              </label>
+              <label class="field"><span>Cooldown após lucro (min)</span>
+                <input type="number" id="setCooldownProfit" min="0" max="1440" step="5" />
+              </label>
+            </div>
+
+            <label class="check"><input type="checkbox" id="setTrailing" /> <span>Usar trailing stop</span></label>
+            <p class="hint">Alvos curtos aumentam a taxa de acerto, mas cada trade rende menos e as taxas pesam mais. Compare no Backtest antes de aplicar.</p>
+
+            <div class="divider"></div>
+
+            <div class="live-box" id="liveBox">
+              <div class="live-head">
+                <div>
+                  <strong>Trading real</strong>
+                  <p class="muted">Executa ordens reais na sua conta MEXC</p>
+                </div>
+                <label class="toggle"><input type="checkbox" id="setLive" /><i></i></label>
+              </div>
+              <div class="field-row">
+                <label class="field"><span>Taxa estimada (%)</span>
+                  <input type="number" id="setFee" min="0" max="2" step="0.01" />
+                </label>
+                <label class="field"><span>Slippage simulado (bps)</span>
+                  <input type="number" id="setSlip" min="0" max="200" step="1" />
+                </label>
+              </div>
+              <p class="hint danger">O modo real usa dinheiro de verdade. Comece pequeno e valide sua estratégia no simulador e no backtest.</p>
+            </div>
+            <div class="form-actions">
+              <button class="btn primary" id="saveRiskBtn">Salvar risco</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Parâmetros da estratégia</h2><p class="muted" id="paramsStrategyLabel">—</p></div>
+            <button class="btn ghost sm" id="saveParamsBtn">Salvar parâmetros</button>
+          </div>
+          <div class="params-grid" id="paramsGrid"></div>
+        </div>
+      </section>
+
+      <!-- ============================ BACKTEST ============================= -->
+      <section class="page" id="page-backtest">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Backtest de estratégia</h2><p class="muted">Simula a estratégia sobre candles históricos da MEXC, com taxas e slippage.</p></div>
+          </div>
+          <div class="bt-form">
+            <label class="field"><span>Par</span><input id="btSymbol" value="BTCUSDT" spellcheck="false" /></label>
+            <label class="field"><span>Timeframe</span>
+              <select id="btInterval">
+                <option value="1m">1m</option><option value="5m">5m</option>
+                <option value="15m" selected>15m</option><option value="30m">30m</option>
+                <option value="60m">1h</option><option value="4h">4h</option><option value="1d">1d</option>
+              </select>
+            </label>
+            <label class="field"><span>Estratégia</span><select id="btStrategy"></select></label>
+            <label class="field"><span>Candles</span><input type="number" id="btBars" value="2000" min="120" max="10000" step="100" /></label>
+            <label class="field"><span>Capital inicial</span><input type="number" id="btBalance" value="1000" min="10" step="100" /></label>
+            <button class="btn primary" id="runBacktestBtn">Executar backtest</button>
+          </div>
+        </div>
+        <div id="btResults" class="bt-results"></div>
+      </section>
+
+      <!-- =========================== CONFIGURAÇÕES ========================= -->
+      <section class="page" id="page-settings">
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><h2>API MEXC</h2><span class="chip" id="apiStatusChip">Não validada</span></div>
+            <label class="field"><span>API Key</span>
+              <input id="setApiKey" autocomplete="off" spellcheck="false" placeholder="Sua API key da MEXC" />
+            </label>
+            <label class="field"><span>API Secret</span>
+              <input id="setApiSecret" type="password" autocomplete="off" spellcheck="false" placeholder="Seu secret (fica só no servidor)" />
+            </label>
+            <label class="field"><span>Base URL da API</span>
+              <input id="setBaseUrl" spellcheck="false" />
+            </label>
+            <p class="hint">Crie a chave em MEXC → Perfil → API Management. Habilite apenas leitura + spot trading e restrinja por IP. Saques nunca são necessários.</p>
+            <div class="form-actions">
+              <button class="btn primary" id="saveApiBtn">Salvar credenciais</button>
+              <button class="btn ghost" id="testApiBtn">Testar conexão</button>
+            </div>
+            <div class="test-result" id="testResult"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Conta simulada</h2></div>
+            <div class="account-sim">
+              <div><span>Saldo virtual disponível</span><b id="simCash">—</b></div>
+              <div><span>Banca inicial</span><b id="simStart">—</b></div>
+            </div>
+            <label class="field"><span>Nova banca virtual (USDT)</span>
+              <input type="number" id="setPaperBalance" min="10" max="1000000" step="100" />
+            </label>
+            <p class="hint">Reiniciar a conta simulada zera posições, operações e histórico de patrimônio do modo simulador. O modo real não é afetado.</p>
+            <div class="form-actions">
+              <button class="btn danger" id="resetPaperBtn">Reiniciar simulador</button>
+            </div>
+
+            <div class="divider"></div>
+            <div class="card-head"><h2>Avisos de risco</h2></div>
+            <ul class="risk-list">
+              <li>Robôs de trading não garantem lucro. Resultados passados não se repetem.</li>
+              <li>O modo real envia ordens de verdade para a MEXC usando seu saldo.</li>
+              <li>O bot gerencia apenas posições que ele mesmo abriu.</li>
+              <li>Use stop, limite de perda diária e valores pequenos no início.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Como o robô decide</h2></div>
+          <div class="how-grid">
+            <div><span class="step">01</span><h3>Dados da MEXC</h3><p>Cotações e candles reais via API pública. No simulador, os preços são reais e a execução é virtual.</p></div>
+            <div><span class="step">02</span><h3>Análise técnica</h3><p>EMA, RSI, ATR, volume e canais de Donchian geram um sinal com pontuação de confiança.</p></div>
+            <div><span class="step">03</span><h3>Gestão de risco</h3><p>O tamanho da ordem vem do risco por trade e da distância do stop. Stops, alvos, trailing e tempo máximo protegem a posição.</p></div>
+            <div><span class="step">04</span><h3>Execução</h3><p>Compra a mercado quando o sinal é forte, vende nos alvos ou na reversão. Tudo registrado no histórico.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== LOGS =============================== -->
+      <section class="page" id="page-logs">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Logs do sistema</h2><p class="muted">Eventos do motor, execuções e erros</p></div>
+            <div class="log-actions">
+              <select id="logFilter">
+                <option value="all">Tudo</option>
+                <option value="TRADE">Trades</option>
+                <option value="INFO">Info</option>
+                <option value="WARNING">Avisos</option>
+                <option value="ERROR">Erros</option>
+              </select>
+              <button class="btn ghost sm" id="clearLogsBtn">Limpar</button>
+            </div>
+          </div>
+          <div class="log-list" id="logList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== MODAIS ================================ -->
+<div class="modal-overlay" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="modalTitle">Confirmar</h3>
+      <button class="icon-btn" id="modalClose" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="/static/charts.js?v=1.1.3"></script>
+<script src="/static/app.js?v=1.1.3"></script>
+</body>
+</html>

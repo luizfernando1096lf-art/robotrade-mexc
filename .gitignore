@@ -1,0 +1,39 @@
+# Dados locais (banco SQLite, chaves da MEXC, logs)
+data/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+build/
+dist/
+
+# Ferramentas
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs e temporários
+*.log
+*.db
+*.db-wal
+*.db-shm
+*.tmp
+
+# Segredos / arquivos locais
+*.pem
+*.key

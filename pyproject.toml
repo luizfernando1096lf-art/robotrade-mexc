@@ -1,0 +1,10 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# B008: FastAPI usa chamadas (Body/Query) como valor padrão de parâmetro.
+# E741: "l" é a abreviação convencional de low em séries OHLC.
+ignore = ["B008", "E741"]
